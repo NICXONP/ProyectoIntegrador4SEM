@@ -122,7 +122,7 @@ public class FrmMenuPropietario extends JFrame {
         // NUEVO: 7. Crear Lugar de Producción
         btnCrearLugar = crearBoton(
             "🏭 Crear Lugar de Producción",
-            50, 430, 300, 80,
+            350, 330, 300, 80,
             new Color(153, 102, 51),
             "Agrupar predios para inspección"
         );
@@ -131,7 +131,7 @@ public class FrmMenuPropietario extends JFrame {
 
         btnCerrarSesion = crearBoton(
             "🚪 Cerrar Sesión",
-            350, 430, 300, 80,
+            200, 460, 300, 80,
             new Color(211, 47, 47),
             "Salir del sistema"
         );

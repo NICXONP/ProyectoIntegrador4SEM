@@ -42,6 +42,55 @@ public class VeredaDAO {
         }
         return null;
     }
+    
+    
+    public Vereda buscarPorNombre(String nombre, int municipioId) {
+    String sql = "SELECT id, nombre, municipio_id FROM veredas WHERE nombre = ? AND municipio_id = ?";
+    
+    try (Connection conn = DatabaseConnection.getConnection();
+         PreparedStatement stmt = conn.prepareStatement(sql)) {
+        
+        stmt.setString(1, nombre);
+        stmt.setInt(2, municipioId);
+        ResultSet rs = stmt.executeQuery();
+        
+        if (rs.next()) {
+            return new Vereda(
+                rs.getInt("id"),
+                rs.getString("nombre"),
+                rs.getInt("municipio_id")
+            );
+        }
+        
+    } catch (SQLException e) {
+        System.err.println("❌ Error: " + e.getMessage());
+    }
+    
+    return null;
+}
+
+    public Integer insertar(Vereda vereda) {
+        String sql = "INSERT INTO veredas (nombre, municipio_id) VALUES (?, ?) RETURNING id";
+
+        try (Connection conn = DatabaseConnection.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
+
+            stmt.setString(1, vereda.getNombre());
+            stmt.setInt(2, vereda.getMunicipioId());
+            ResultSet rs = stmt.executeQuery();
+
+            if (rs.next()) {
+                System.out.println("✅ Vereda creada: " + vereda.getNombre());
+                return rs.getInt("id");
+            }
+
+        } catch (SQLException e) {
+            System.err.println("❌ Error al crear vereda: " + e.getMessage());
+        }
+
+        return null;
+    }
+
 
 }
 

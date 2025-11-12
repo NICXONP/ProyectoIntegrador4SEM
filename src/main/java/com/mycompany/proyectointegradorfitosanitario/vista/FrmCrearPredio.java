@@ -28,7 +28,9 @@ public class FrmCrearPredio extends JFrame {
     private JTextField txtArea;
     private JComboBox<Departamento> comboDepartamentos;
     private JComboBox<Municipio> comboMunicipios;
-    private JComboBox<Vereda> comboVeredas;
+    private JComboBox<Object> comboVeredas;
+    private Integer municipioIdActual;  // ← Para saber a qué municipio pertenece la vereda
+
     
     public FrmCrearPredio(Usuario usuario) {
         this.propietario = usuario;
@@ -89,6 +91,7 @@ public class FrmCrearPredio extends JFrame {
         lbl5.setBounds(20, y += espacio, 460, 20);
         panel.add(lbl5);
         comboVeredas = new JComboBox<>();
+        comboVeredas.setEditable(true);
         comboVeredas.setBounds(20, y += 25, 460, altura);
         panel.add(comboVeredas);
 
@@ -131,18 +134,20 @@ public class FrmCrearPredio extends JFrame {
     private void actualizarVeredas() {
         Municipio municipio = (Municipio) comboMunicipios.getSelectedItem();
         if (municipio == null) return;
-        
+
+        this.municipioIdActual = municipio.getId();  // ← AGREGAR ESTA LÍNEA
+
         comboVeredas.removeAllItems();
         List<Vereda> veredas = veredaDAO.listarPorMunicipio(municipio.getId());
         for (Vereda v : veredas) {
             comboVeredas.addItem(v);
         }
     }
+
     
     private void guardar() {
         if (txtNombre.getText().trim().isEmpty() || 
-            txtArea.getText().trim().isEmpty() ||
-            comboVeredas.getSelectedItem() == null) {
+            txtArea.getText().trim().isEmpty()) {
 
             JOptionPane.showMessageDialog(this, "Completa todos los campos", "Error", JOptionPane.ERROR_MESSAGE);
             return;
@@ -150,15 +155,55 @@ public class FrmCrearPredio extends JFrame {
 
         try {
             double area = Double.parseDouble(txtArea.getText());
-            Vereda vereda = (Vereda) comboVeredas.getSelectedItem();
 
-            // Crear objeto Predio SIN número registro (se genera automáticamente)
+            // Obtener vereda (escrita o seleccionada)
+            Object itemSeleccionado = comboVeredas.getSelectedItem();
+            Integer veredaId;
+
+            if (itemSeleccionado instanceof Vereda) {
+                // Usuario seleccionó de la lista
+                Vereda vereda = (Vereda) itemSeleccionado;
+                veredaId = vereda.getId();
+            } else if (itemSeleccionado instanceof String) {
+                // Usuario escribió manualmente
+                String veredaNombre = ((String) itemSeleccionado).trim();
+
+                if (veredaNombre.isEmpty()) {
+                    JOptionPane.showMessageDialog(this, "Debes escribir o seleccionar una vereda", "Error", JOptionPane.ERROR_MESSAGE);
+                    return;
+                }
+
+                // Buscar si existe
+                Vereda veredaExistente = veredaDAO.buscarPorNombre(veredaNombre, municipioIdActual);
+
+                if (veredaExistente == null) {
+                    // Crear nueva vereda
+                    // Crear nueva vereda directamente con constructor
+                    Vereda nuevaVereda = new Vereda(0, veredaNombre, municipioIdActual);
+                    veredaId = veredaDAO.insertar(nuevaVereda);
+
+
+                    if (veredaId == null) {
+                        JOptionPane.showMessageDialog(this, "❌ Error al crear vereda", "Error", JOptionPane.ERROR_MESSAGE);
+                        return;
+                    }
+
+                    System.out.println("✅ Nueva vereda creada: " + veredaNombre);
+                } else {
+                    veredaId = veredaExistente.getId();
+                }
+            } else {
+                JOptionPane.showMessageDialog(this, "Debes seleccionar o escribir una vereda", "Error", JOptionPane.ERROR_MESSAGE);
+                return;
+            }
+
+            // Crear objeto Predio
             Predio nuevoPredio = new Predio(
                 txtNombre.getText().trim(),
                 "", // Vacío, lo genera el DAO
                 area,
                 propietario.getId(),
-                vereda.getId()
+                veredaId
             );
 
             // Guardar en BD
@@ -182,6 +227,7 @@ public class FrmCrearPredio extends JFrame {
             JOptionPane.showMessageDialog(this, "Área debe ser un número", "Error", JOptionPane.ERROR_MESSAGE);
         }
     }
+
 
 
 }

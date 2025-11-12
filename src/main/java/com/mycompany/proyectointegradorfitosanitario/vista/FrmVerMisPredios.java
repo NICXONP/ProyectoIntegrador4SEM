@@ -36,7 +36,7 @@ public class FrmVerMisPredios extends JFrame {
     private void inicializarComponentes() {
         setTitle("Mis Predios");
         setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
-        setSize(900, 420);
+        setSize(900, 460);
         setLocationRelativeTo(null);
         
         JPanel panel = new JPanel(null);

@@ -52,7 +52,7 @@ public class FrmCrearAsistenteConUsuario extends JFrame {
     private void inicializarComponentes() {
         setTitle("Crear Asistente Técnico + Usuario");
         setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
-        setSize(500, 650);
+        setSize(520, 700);
         setLocationRelativeTo(null);
         setResizable(false);
         
