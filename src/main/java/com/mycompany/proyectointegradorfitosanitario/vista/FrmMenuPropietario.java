@@ -5,6 +5,7 @@
 package com.mycompany.proyectointegradorfitosanitario.vista;
 
 import com.mycompany.proyectointegradorfitosanitario.modelo.Usuario;
+import com.mycompany.proyectointegradorfitosanitario.vista.FrmSolicitarInspeccion;
 import javax.swing.*;
 import java.awt.*;
 import java.awt.event.ActionEvent;
@@ -103,8 +104,11 @@ public class FrmMenuPropietario extends JFrame {
             new Color(255, 152, 0),
             "Solicitar inspección fitosanitaria"
         );
-        btnSolicitarInspeccion.addActionListener(this::abrirSolicitarInspeccion);
-        panelPrincipal.add(btnSolicitarInspeccion);
+        btnSolicitarInspeccion.addActionListener(e -> {
+            new FrmSolicitarInspeccion(usuarioLogueado).setVisible(true);
+        });
+        panelPrincipal.add(btnSolicitarInspeccion); 
+        
         
         btnVerMisInformes = crearBoton(
             "📄 Ver mis Informes",
@@ -182,9 +186,14 @@ public class FrmMenuPropietario extends JFrame {
 
     
     private void abrirSolicitarInspeccion(ActionEvent e) {
-        System.out.println("\n📋 Abriendo: Solicitar Inspección");
-        JOptionPane.showMessageDialog(this, "Funcionalidad: Solicitar inspección", "Solicitar Inspección", JOptionPane.INFORMATION_MESSAGE);
+        try {
+            FrmSolicitarInspeccion ventana = new FrmSolicitarInspeccion(usuarioLogueado);
+            ventana.setVisible(true);
+        } catch (Exception ex) {
+            JOptionPane.showMessageDialog(this, "Error: " + ex.getMessage());
+        }
     }
+
     
     private void abrirVerInformes(ActionEvent e) {
         System.out.println("\n📄 Abriendo: Ver mis Informes");
