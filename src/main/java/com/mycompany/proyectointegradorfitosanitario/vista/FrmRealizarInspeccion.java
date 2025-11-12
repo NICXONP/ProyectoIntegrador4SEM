@@ -213,13 +213,18 @@ public class FrmRealizarInspeccion extends JFrame {
     private void cargarEspecies() {
         comboEspecies.removeAllItems();
         comboEspecies.addItem("-- Selecciona especie --");
-        
+
+        // Por ahora muestra todas, pero DEBERÍA venir del lugar
         listaEspecies = especieDAO.listarTodos();
-        
+
         for (Especie esp : listaEspecies) {
             comboEspecies.addItem(esp.getNombreComun() + " (" + esp.getNombreCientifico() + ")");
         }
+
+        // NOTA: Idealmente aquí debería cargar solo las especies 
+        // del lugar_produccion seleccionado
     }
+
     
     private void cargarPlagas() {
         comboPlagas.removeAllItems();

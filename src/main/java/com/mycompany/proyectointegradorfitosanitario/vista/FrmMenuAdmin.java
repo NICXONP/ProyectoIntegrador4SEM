@@ -5,6 +5,8 @@
 package com.mycompany.proyectointegradorfitosanitario.vista;
 
 import com.mycompany.proyectointegradorfitosanitario.modelo.Usuario;
+import com.mycompany.proyectointegradorfitosanitario.vista.FrmVerInformesAdmin;
+
 import javax.swing.*;
 import java.awt.*;
 import java.awt.event.ActionEvent;
@@ -25,8 +27,9 @@ public class FrmMenuAdmin extends JFrame {
     private JButton btnGestionarAsistentes;
     private JButton btnVerEspecies;
     private JButton btnVerPlagas;
-    private JButton btnReportes;
     private JButton btnCerrarSesion;
+    private JButton btnVerInformes;
+
     
     private Usuario usuarioLogueado;
     
@@ -110,26 +113,28 @@ public class FrmMenuAdmin extends JFrame {
         btnVerPlagas = crearBoton(
             "🐛 Ver Plagas",
             350, 230, 300, 80,
-            new Color(192, 0, 0),
+            new Color(255, 87, 34),
             "Consulta catálogo de plagas fitosanitarias"
         );
         btnVerPlagas.addActionListener(this::abrirVerPlagas);
         panelPrincipal.add(btnVerPlagas);
         
-        // 5. Ver Reportes
-        btnReportes = crearBoton(
-            "📊 Ver Reportes",
+        
+        //5. Ver infromes
+        btnVerInformes = crearBoton(
+            "📊 Ver Informes",
             50, 330, 300, 80,
-            new Color(102, 102, 102),
-            "Análisis de inspecciones realizadas"
+            new Color(33, 150, 243),
+            "Ver todas las inspecciones completadas del sistema"
         );
-        btnReportes.addActionListener(this::abrirReportes);
-        panelPrincipal.add(btnReportes);
+        btnVerInformes.addActionListener(e -> abrirVerInformes());
+        panelPrincipal.add(btnVerInformes);
+
         
         // 6. Cerrar Sesión
         btnCerrarSesion = crearBoton(
             "🚪 Cerrar Sesión",
-            350, 330, 300, 80,
+            200, 450, 300, 80,
             new Color(211, 47, 47),
             "Salir del sistema"
         );
@@ -193,17 +198,6 @@ public class FrmMenuAdmin extends JFrame {
         });
     }
     
-    private void abrirReportes(ActionEvent e) {
-        System.out.println("\n📋 Abriendo: Ver Reportes");
-        JOptionPane.showMessageDialog(this,
-            "Próximamente: Análisis de Reportes\n" +
-            "- Inspecciones realizadas\n" +
-            "- Plagas detectadas\n" +
-            "- Predios con alertas\n" +
-            "- Gráficos estadísticos",
-            "Reportes del Sistema",
-            JOptionPane.INFORMATION_MESSAGE);
-    }
     
     private void abrirGestionarDepartamentos(ActionEvent e) {
         System.out.println("\n📍 Abriendo: Gestionar Departamentos");
@@ -212,6 +206,16 @@ public class FrmMenuAdmin extends JFrame {
             frame.setVisible(true);
         });
     }
+    
+    
+    private void abrirVerInformes() {
+        System.out.println("\n📊 Abriendo: Ver Informes");
+        SwingUtilities.invokeLater(() -> {
+            FrmVerInformesAdmin frame = new FrmVerInformesAdmin();
+            frame.setVisible(true);
+        });
+    }
+
     
     private void cerrarSesion(ActionEvent e) {
         System.out.println("\n🚪 Cerrando sesión para: " + usuarioLogueado.getUsername());

@@ -1,7 +1,9 @@
 C:\Users\NeyBg\OneDrive\Documentos\ProyectoIntegradorFitosanitario\ProyectoIntegradorFitosanitario\src\main\java\com\mycompany\proyectointegradorfitosanitario\config\DatabaseConnection.java
 C:\Users\NeyBg\OneDrive\Documentos\ProyectoIntegradorFitosanitario\ProyectoIntegradorFitosanitario\src\main\java\com\mycompany\proyectointegradorfitosanitario\dao\AsistenteTecnicoDAO.java
 C:\Users\NeyBg\OneDrive\Documentos\ProyectoIntegradorFitosanitario\ProyectoIntegradorFitosanitario\src\main\java\com\mycompany\proyectointegradorfitosanitario\dao\DepartamentoDAO.java
+C:\Users\NeyBg\OneDrive\Documentos\ProyectoIntegradorFitosanitario\ProyectoIntegradorFitosanitario\src\main\java\com\mycompany\proyectointegradorfitosanitario\dao\DetalleInspeccionDAO.java
 C:\Users\NeyBg\OneDrive\Documentos\ProyectoIntegradorFitosanitario\ProyectoIntegradorFitosanitario\src\main\java\com\mycompany\proyectointegradorfitosanitario\dao\EspecieDAO.java
+C:\Users\NeyBg\OneDrive\Documentos\ProyectoIntegradorFitosanitario\ProyectoIntegradorFitosanitario\src\main\java\com\mycompany\proyectointegradorfitosanitario\dao\InspeccionFitosanitariaDAO.java
 C:\Users\NeyBg\OneDrive\Documentos\ProyectoIntegradorFitosanitario\ProyectoIntegradorFitosanitario\src\main\java\com\mycompany\proyectointegradorfitosanitario\dao\LugarProduccionDAO.java
 C:\Users\NeyBg\OneDrive\Documentos\ProyectoIntegradorFitosanitario\ProyectoIntegradorFitosanitario\src\main\java\com\mycompany\proyectointegradorfitosanitario\dao\MunicipioDAO.java
 C:\Users\NeyBg\OneDrive\Documentos\ProyectoIntegradorFitosanitario\ProyectoIntegradorFitosanitario\src\main\java\com\mycompany\proyectointegradorfitosanitario\dao\PlagaDAO.java
@@ -11,7 +13,9 @@ C:\Users\NeyBg\OneDrive\Documentos\ProyectoIntegradorFitosanitario\ProyectoInteg
 C:\Users\NeyBg\OneDrive\Documentos\ProyectoIntegradorFitosanitario\ProyectoIntegradorFitosanitario\src\main\java\com\mycompany\proyectointegradorfitosanitario\dao\VeredaDAO.java
 C:\Users\NeyBg\OneDrive\Documentos\ProyectoIntegradorFitosanitario\ProyectoIntegradorFitosanitario\src\main\java\com\mycompany\proyectointegradorfitosanitario\modelo\AsistenteTecnico.java
 C:\Users\NeyBg\OneDrive\Documentos\ProyectoIntegradorFitosanitario\ProyectoIntegradorFitosanitario\src\main\java\com\mycompany\proyectointegradorfitosanitario\modelo\Departamento.java
+C:\Users\NeyBg\OneDrive\Documentos\ProyectoIntegradorFitosanitario\ProyectoIntegradorFitosanitario\src\main\java\com\mycompany\proyectointegradorfitosanitario\modelo\DetalleInspeccion.java
 C:\Users\NeyBg\OneDrive\Documentos\ProyectoIntegradorFitosanitario\ProyectoIntegradorFitosanitario\src\main\java\com\mycompany\proyectointegradorfitosanitario\modelo\Especie.java
+C:\Users\NeyBg\OneDrive\Documentos\ProyectoIntegradorFitosanitario\ProyectoIntegradorFitosanitario\src\main\java\com\mycompany\proyectointegradorfitosanitario\modelo\InspeccionFitosanitaria.java
 C:\Users\NeyBg\OneDrive\Documentos\ProyectoIntegradorFitosanitario\ProyectoIntegradorFitosanitario\src\main\java\com\mycompany\proyectointegradorfitosanitario\modelo\LugarProduccion.java
 C:\Users\NeyBg\OneDrive\Documentos\ProyectoIntegradorFitosanitario\ProyectoIntegradorFitosanitario\src\main\java\com\mycompany\proyectointegradorfitosanitario\modelo\Municipio.java
 C:\Users\NeyBg\OneDrive\Documentos\ProyectoIntegradorFitosanitario\ProyectoIntegradorFitosanitario\src\main\java\com\mycompany\proyectointegradorfitosanitario\modelo\Plaga.java
@@ -33,7 +37,11 @@ C:\Users\NeyBg\OneDrive\Documentos\ProyectoIntegradorFitosanitario\ProyectoInteg
 C:\Users\NeyBg\OneDrive\Documentos\ProyectoIntegradorFitosanitario\ProyectoIntegradorFitosanitario\src\main\java\com\mycompany\proyectointegradorfitosanitario\vista\FrmMenuAdmin.java
 C:\Users\NeyBg\OneDrive\Documentos\ProyectoIntegradorFitosanitario\ProyectoIntegradorFitosanitario\src\main\java\com\mycompany\proyectointegradorfitosanitario\vista\FrmMenuAsistente.java
 C:\Users\NeyBg\OneDrive\Documentos\ProyectoIntegradorFitosanitario\ProyectoIntegradorFitosanitario\src\main\java\com\mycompany\proyectointegradorfitosanitario\vista\FrmMenuPropietario.java
+C:\Users\NeyBg\OneDrive\Documentos\ProyectoIntegradorFitosanitario\ProyectoIntegradorFitosanitario\src\main\java\com\mycompany\proyectointegradorfitosanitario\vista\FrmMisInspeccionesAsistente.java
 C:\Users\NeyBg\OneDrive\Documentos\ProyectoIntegradorFitosanitario\ProyectoIntegradorFitosanitario\src\main\java\com\mycompany\proyectointegradorfitosanitario\vista\FrmRealizarInspeccion.java
+C:\Users\NeyBg\OneDrive\Documentos\ProyectoIntegradorFitosanitario\ProyectoIntegradorFitosanitario\src\main\java\com\mycompany\proyectointegradorfitosanitario\vista\FrmSolicitarInspeccion.java
 C:\Users\NeyBg\OneDrive\Documentos\ProyectoIntegradorFitosanitario\ProyectoIntegradorFitosanitario\src\main\java\com\mycompany\proyectointegradorfitosanitario\vista\FrmVerEspeciesAsistente.java
+C:\Users\NeyBg\OneDrive\Documentos\ProyectoIntegradorFitosanitario\ProyectoIntegradorFitosanitario\src\main\java\com\mycompany\proyectointegradorfitosanitario\vista\FrmVerInformesAdmin.java
+C:\Users\NeyBg\OneDrive\Documentos\ProyectoIntegradorFitosanitario\ProyectoIntegradorFitosanitario\src\main\java\com\mycompany\proyectointegradorfitosanitario\vista\FrmVerInspeccionesPendientes.java
 C:\Users\NeyBg\OneDrive\Documentos\ProyectoIntegradorFitosanitario\ProyectoIntegradorFitosanitario\src\main\java\com\mycompany\proyectointegradorfitosanitario\vista\FrmVerMisPredios.java
 C:\Users\NeyBg\OneDrive\Documentos\ProyectoIntegradorFitosanitario\ProyectoIntegradorFitosanitario\src\main\java\com\mycompany\proyectointegradorfitosanitario\vista\FrmVerPlagasAsistente.java
