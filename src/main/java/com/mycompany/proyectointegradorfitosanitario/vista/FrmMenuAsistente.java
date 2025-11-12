@@ -2,9 +2,23 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
  * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
  */
+/*
+ * Panel de Menú para Asistente - CORREGIDO
+ * Layout de botones arreglado
+ * 
+ * 6 BOTONES ORGANIZADOS EN 2 FILAS:
+ * Fila 1: Insp. Pendientes | Mis Insp. Antiguas
+ * Fila 2: Realizar Insp.   | Ver Especies
+ * Fila 3: Ver Plagas       | Ver Informes
+ * Fila 4: Cerrar Sesión    (solo este)
+ */
 package com.mycompany.proyectointegradorfitosanitario.vista;
 
 import com.mycompany.proyectointegradorfitosanitario.modelo.Usuario;
+import com.mycompany.proyectointegradorfitosanitario.vista.FrmMisInspeccionesAsistente;
+import com.mycompany.proyectointegradorfitosanitario.vista.FrmVerInspeccionesPendientes;
+import com.mycompany.proyectointegradorfitosanitario.vista.FrmVerPlagasAsistente;
+
 import javax.swing.*;
 import java.awt.*;
 import java.awt.event.ActionEvent;
@@ -12,8 +26,6 @@ import java.awt.event.ActionEvent;
 /**
  * Panel de Menú para Asistente Técnico
  * Interfaz NARANJA - Inspecciones Fitosanitarias
- * @author Equipo Proyecto Integrador
- * @version 1.0
  */
 public class FrmMenuAsistente extends JFrame {
     
@@ -21,7 +33,10 @@ public class FrmMenuAsistente extends JFrame {
     private JPanel panelHeader;
     private JLabel lblBienvenida;
     private JLabel lblUsuario;
-    private JButton btnVerInspecciones;
+    
+    // BOTONES
+    private JButton btnVerInspeccionesPendientes;
+    private JButton btnMisInspecciones;
     private JButton btnRealizarInspeccion;
     private JButton btnVerEspecies;
     private JButton btnVerPlagas;
@@ -30,26 +45,18 @@ public class FrmMenuAsistente extends JFrame {
     
     private Usuario usuarioLogueado;
     
-    /**
-     * Constructor - recibe el usuario logueado
-     */
     public FrmMenuAsistente(Usuario usuario) {
         this.usuarioLogueado = usuario;
         inicializarComponentes();
     }
     
-    /**
-     * Inicializa todos los componentes de la interfaz
-     */
     private void inicializarComponentes() {
-        // Configuración de la ventana
         setTitle("Panel de Asistente Técnico - Sistema de Inspección Fitosanitaria");
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        setSize(700, 650);
+        setSize(700, 750);
         setLocationRelativeTo(null);
         setResizable(false);
         
-        // Panel principal
         panelPrincipal = new JPanel();
         panelPrincipal.setLayout(null);
         panelPrincipal.setBackground(new Color(245, 245, 245));
@@ -57,7 +64,7 @@ public class FrmMenuAsistente extends JFrame {
         // ===== PANEL HEADER (NARANJA) =====
         panelHeader = new JPanel();
         panelHeader.setBounds(0, 0, 700, 100);
-        panelHeader.setBackground(new Color(255, 152, 0)); // NARANJA
+        panelHeader.setBackground(new Color(255, 152, 0));
         panelHeader.setLayout(null);
         
         lblBienvenida = new JLabel("PANEL DE ASISTENTE TÉCNICO");
@@ -74,75 +81,79 @@ public class FrmMenuAsistente extends JFrame {
         
         panelPrincipal.add(panelHeader);
         
-        // ===== BOTONES DE OPCIONES =====
+        // ===== FILA 1: INSPECCIONES =====
         
-        // 1. Ver mis Inspecciones
-        btnVerInspecciones = crearBoton(
-            "📋 Ver mis Inspecciones",
-            50, 130, 300, 80,
+
+        
+        // Botón 2: Mis Inspecciones Antiguas
+        btnMisInspecciones = crearBoton(
+            "📋 Mis Inspecciones",
+            350, 130, 300, 80,
             new Color(33, 150, 243),
-            "Ve inspecciones pendientes y realizadas"
+            "Ver tus inspecciones EN_PROCESO y COMPLETADAS"
         );
-        btnVerInspecciones.addActionListener(this::abrirVerInspecciones);
-        panelPrincipal.add(btnVerInspecciones);
+        btnMisInspecciones.addActionListener(e -> abrirMisInspecciones());
+        panelPrincipal.add(btnMisInspecciones);
         
-        // 2. Realizar Inspección
+        // ===== FILA 2: OPERACIONES =====
+        
+        // Botón 3: Realizar Inspección
         btnRealizarInspeccion = crearBoton(
             "🔍 Realizar Inspección",
-            350, 130, 300, 80,
+            50, 230, 300, 80,
             new Color(76, 175, 80),
             "Levanta datos de inspección en campo"
         );
         btnRealizarInspeccion.addActionListener(this::abrirRealizarInspeccion);
         panelPrincipal.add(btnRealizarInspeccion);
         
-        // 3. Ver Especies Vegetales
+        // Botón 4: Ver Especies
         btnVerEspecies = crearBoton(
             "🌱 Ver Especies",
-            50, 230, 300, 80,
+            350, 230, 300, 80,
             new Color(139, 69, 19),
             "Consulta cultivos a inspeccionar"
         );
         btnVerEspecies.addActionListener(this::abrirVerEspecies);
         panelPrincipal.add(btnVerEspecies);
         
-        // 4. Ver Plagas
+        // ===== FILA 3: CONSULTAS =====
+        
+        // Botón 5: Ver Plagas
         btnVerPlagas = crearBoton(
             "🐛 Ver Plagas",
-            350, 230, 300, 80,
+            50, 330, 300, 80,
             new Color(192, 0, 0),
             "Consulta plagas a detectar"
         );
         btnVerPlagas.addActionListener(this::abrirVerPlagas);
         panelPrincipal.add(btnVerPlagas);
         
-        // 5. Ver mis Informes
+        // Botón 6: Ver Mis Informes
         btnMisInformes = crearBoton(
-            "📄 Ver mis Informes",
-            50, 330, 300, 80,
+            "📄 Ver Informes",
+            350, 330, 300, 80,
             new Color(102, 102, 102),
-            "Consulta reportes de inspecciones"
+            "Consulta reportes de tus inspecciones"
         );
         btnMisInformes.addActionListener(this::abrirVerInformes);
         panelPrincipal.add(btnMisInformes);
         
-        // 6. Cerrar Sesión
+        // ===== FILA 4: SALIR =====
+        
+        // Botón 7: Cerrar Sesión
         btnCerrarSesion = crearBoton(
             "🚪 Cerrar Sesión",
-            350, 330, 300, 80,
+            50, 430, 600, 80,
             new Color(211, 47, 47),
             "Salir del sistema"
         );
         btnCerrarSesion.addActionListener(this::cerrarSesion);
         panelPrincipal.add(btnCerrarSesion);
         
-        // Agregar panel a la ventana
         setContentPane(panelPrincipal);
     }
     
-    /**
-     * Método auxiliar para crear botones con estilo
-     */
     private JButton crearBoton(String texto, int x, int y, int ancho, int alto, 
                               Color color, String tooltip) {
         JButton boton = new JButton(texto);
@@ -159,16 +170,22 @@ public class FrmMenuAsistente extends JFrame {
     
     // ===== ACCIONES DE BOTONES =====
     
-    private void abrirVerInspecciones(ActionEvent e) {
-        System.out.println("\n📋 Abriendo: Ver mis Inspecciones");
-        JOptionPane.showMessageDialog(this,
-            "Próximamente: Tabla de inspecciones\n" +
-            "- Pendientes\n" +
-            "- En progreso\n" +
-            "- Completadas",
-            "Mis Inspecciones",
-            JOptionPane.INFORMATION_MESSAGE);
+    /**
+     * Ver inspecciones PENDIENTES (para asignarse)
+     */
+
+    
+    /**
+     * Ver mis inspecciones ANTIGUAS (EN_PROCESO, COMPLETADA)
+     */
+    private void abrirMisInspecciones() {
+        System.out.println("\n📋 Abriendo: Inspecciones PENDIENTES");
+        SwingUtilities.invokeLater(() -> {
+            FrmVerInspeccionesPendientes frame = new FrmVerInspeccionesPendientes(usuarioLogueado);
+            frame.setVisible(true);
+        });
     }
+
     
     private void abrirRealizarInspeccion(ActionEvent e) {
         System.out.println("\n🔍 Abriendo: Realizar Inspección");
@@ -217,7 +234,6 @@ public class FrmMenuAsistente extends JFrame {
             System.out.println("✅ Sesión cerrada. Volviendo a login...");
             this.dispose();
             
-            // Volver a la pantalla de login
             SwingUtilities.invokeLater(() -> {
                 FrmLogin loginFrame = new FrmLogin();
                 loginFrame.setVisible(true);
@@ -225,9 +241,6 @@ public class FrmMenuAsistente extends JFrame {
         }
     }
     
-    /**
-     * Main para probar la ventana
-     */
     public static void main(String[] args) {
         SwingUtilities.invokeLater(() -> {
             Usuario asistente = new Usuario(

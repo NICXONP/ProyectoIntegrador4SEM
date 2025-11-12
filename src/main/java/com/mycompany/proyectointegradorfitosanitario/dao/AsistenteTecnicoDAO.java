@@ -136,4 +136,50 @@ public class AsistenteTecnicoDAO {
             rs.getTimestamp("fecha_registro").toLocalDateTime()
         );
     }
+    
+    
+        
+    /**
+     * Busca un asistente técnico por su usuario_id
+     * @param usuarioId UUID del usuario
+     * @return AsistenteTecnico o null si no existe
+     */
+    public AsistenteTecnico buscarPorUsuarioId(UUID usuarioId) {
+        String sql = "SELECT id, identificacion, nombre, telefono, correo, " +
+                     "tarjeta_profesional, tipo, usuario_id, fecha_registro " +
+                     "FROM asistentes_tecnicos WHERE usuario_id = ?";
+        
+        try (Connection conn = DatabaseConnection.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
+            
+            stmt.setObject(1, usuarioId);
+            ResultSet rs = stmt.executeQuery();
+            
+            if (rs.next()) {
+                AsistenteTecnico asistente = new AsistenteTecnico(
+                    (UUID) rs.getObject("id"),
+                    rs.getString("identificacion"),
+                    rs.getString("nombre"),
+                    rs.getString("telefono"),
+                    rs.getString("correo"),
+                    rs.getString("tarjeta_profesional"),
+                    rs.getString("tipo"),
+                    rs.getTimestamp("fecha_registro").toLocalDateTime()
+                );
+                
+                System.out.println("✅ Asistente encontrado: " + asistente.getNombre());
+                return asistente;
+            }
+            
+        } catch (SQLException e) {
+            System.err.println("❌ Error al buscar asistente por usuario_id: " + e.getMessage());
+        }
+        
+        return null;
+    }
+    
+
+
+
+
 }
