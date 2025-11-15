@@ -1,3 +1,4 @@
+
 package com.mycompany.proyectointegradorfitosanitario.vista;
 
 import com.mycompany.proyectointegradorfitosanitario.dao.UsuarioDAO;
@@ -176,7 +177,7 @@ public class FrmLogin extends JFrame {
             // Mostrar mensaje de bienvenida con ícono según rol
             String icono = "ℹ️";
             if (usuarioLogueado.getRol().equals("ADMIN")) {
-                icono = "👨‍💼";
+                icono = "👨💼";
             } else if (usuarioLogueado.getRol().equals("PROPIETARIO")) {
                 icono = "🌾";
             } else if (usuarioLogueado.getRol().equals("ASISTENTE")) {

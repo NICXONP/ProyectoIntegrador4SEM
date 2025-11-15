@@ -55,7 +55,7 @@ public class FrmMisInspeccionesAsistente extends JFrame {
     }
 
     private void inicializarComponentes() {
-        setTitle("📋 Mis Inspecciones - Asistente Técnico");
+        setTitle("📋Mis Inspecciones - Asistente Técnico");
         setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
         setSize(900, 600);
         setLocationRelativeTo(null);

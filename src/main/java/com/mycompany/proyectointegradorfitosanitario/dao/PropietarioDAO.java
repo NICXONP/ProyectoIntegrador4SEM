@@ -1,7 +1,12 @@
+/*
+ * PropietarioDAO.java - ADAPTADO PARA ORACLE (UUID FIX)
+ * Cambios: UUID usa UUIDHelper para manejar formato Oracle sin guiones
+ */
 package com.mycompany.proyectointegradorfitosanitario.dao;
 
 import com.mycompany.proyectointegradorfitosanitario.config.DatabaseConnection;
 import com.mycompany.proyectointegradorfitosanitario.modelo.Propietario;
+import com.mycompany.proyectointegradorfitosanitario.util.UUIDHelper;
 
 import java.sql.*;
 import java.time.LocalDateTime;
@@ -13,16 +18,11 @@ import java.util.UUID;
  * Data Access Object para la tabla propietarios
  * Implementa operaciones CRUD completas
  * @author Equipo Proyecto Integrador
- * @version 1.0
+ * @version 1.0 - Oracle
  */
 public class PropietarioDAO {
     
     // ===== OPERACIÓN CREATE =====
-    /**
-     * Inserta un nuevo propietario en la base de datos
-     * @param propietario Objeto Propietario a insertar
-     * @return true si se insertó correctamente, false en caso contrario
-     */
     public boolean insertar(Propietario propietario) {
         String sql = """
             INSERT INTO propietarios (id, identificacion, nombre, telefono, correo, usuario_id)
@@ -32,12 +32,12 @@ public class PropietarioDAO {
         try (Connection conn = DatabaseConnection.getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql)) {
 
-            stmt.setObject(1, propietario.getId());
+            stmt.setString(1, propietario.getId().toString());
             stmt.setString(2, propietario.getIdentificacion());
             stmt.setString(3, propietario.getNombre());
             stmt.setString(4, propietario.getTelefono());
             stmt.setString(5, propietario.getCorreo());
-            stmt.setObject(6, propietario.getId()); // usuario_id = id
+            stmt.setString(6, propietario.getId().toString()); // usuario_id = id
 
             int filasAfectadas = stmt.executeUpdate();
             if (filasAfectadas > 0) {
@@ -50,13 +50,7 @@ public class PropietarioDAO {
         return false;
     }
 
-    
     // ===== OPERACIÓN READ (BUSCAR POR ID) =====
-    /**
-     * Busca un propietario por su ID
-     * @param id UUID del propietario
-     * @return Propietario encontrado o null si no existe
-     */
     public Propietario buscarPorId(UUID id) {
         String sql = """
             SELECT id, identificacion, nombre, telefono, correo, fecha_registro
@@ -67,7 +61,7 @@ public class PropietarioDAO {
         try (Connection conn = DatabaseConnection.getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql)) {
             
-            stmt.setObject(1, id);
+            stmt.setString(1, id.toString());
             ResultSet rs = stmt.executeQuery();
             
             if (rs.next()) {
@@ -82,11 +76,6 @@ public class PropietarioDAO {
     }
     
     // ===== OPERACIÓN READ (BUSCAR POR IDENTIFICACIÓN) =====
-    /**
-     * Busca un propietario por su número de identificación
-     * @param identificacion Número de identificación
-     * @return Propietario encontrado o null si no existe
-     */
     public Propietario buscarPorIdentificacion(String identificacion) {
         String sql = """
             SELECT id, identificacion, nombre, telefono, correo, fecha_registro
@@ -112,10 +101,6 @@ public class PropietarioDAO {
     }
     
     // ===== OPERACIÓN READ (LISTAR TODOS) =====
-    /**
-     * Obtiene la lista de todos los propietarios
-     * @return Lista de Propietario
-     */
     public List<Propietario> listarTodos() {
         List<Propietario> propietarios = new ArrayList<>();
         String sql = """
@@ -142,11 +127,6 @@ public class PropietarioDAO {
     }
     
     // ===== OPERACIÓN UPDATE =====
-    /**
-     * Actualiza los datos de un propietario existente
-     * @param propietario Objeto Propietario con datos actualizados
-     * @return true si se actualizó correctamente, false en caso contrario
-     */
     public boolean actualizar(Propietario propietario) {
         String sql = """
             UPDATE propietarios
@@ -160,7 +140,7 @@ public class PropietarioDAO {
             stmt.setString(1, propietario.getNombre());
             stmt.setString(2, propietario.getTelefono());
             stmt.setString(3, propietario.getCorreo());
-            stmt.setObject(4, propietario.getId());
+            stmt.setString(4, propietario.getId().toString());
             
             int filasAfectadas = stmt.executeUpdate();
             
@@ -181,18 +161,13 @@ public class PropietarioDAO {
     }
     
     // ===== OPERACIÓN DELETE =====
-    /**
-     * Elimina un propietario de la base de datos
-     * @param id UUID del propietario a eliminar
-     * @return true si se eliminó correctamente, false en caso contrario
-     */
     public boolean eliminar(UUID id) {
         String sql = "DELETE FROM propietarios WHERE id = ?";
         
         try (Connection conn = DatabaseConnection.getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql)) {
             
-            stmt.setObject(1, id);
+            stmt.setString(1, id.toString());
             int filasAfectadas = stmt.executeUpdate();
             
             if (filasAfectadas > 0) {
@@ -207,7 +182,7 @@ public class PropietarioDAO {
             System.err.println("   ID: " + id);
             System.err.println("   Mensaje: " + e.getMessage());
             
-            if (e.getMessage().contains("foreign key")) {
+            if (e.getMessage().contains("integrity constraint")) {
                 System.err.println("   💡 No se puede eliminar: existen predios asociados a este propietario");
             }
         }
@@ -216,27 +191,22 @@ public class PropietarioDAO {
     }
     
     // ===== MÉTODO AUXILIAR: MAPEAR RESULTSET A OBJETO =====
-    /**
-     * Convierte un ResultSet en un objeto Propietario
-     * @param rs ResultSet con los datos
-     * @return Propietario mapeado
-     * @throws SQLException si hay error al leer el ResultSet
-     */
     private Propietario mapearPropietario(ResultSet rs) throws SQLException {
-        UUID id = (UUID) rs.getObject("id");
+        String idString = rs.getString("id");
+        UUID id = UUIDHelper.fromOracleRaw(idString);  // ⬅️ CAMBIO: Usa UUIDHelper
+        
         String identificacion = rs.getString("identificacion");
         String nombre = rs.getString("nombre");
         String telefono = rs.getString("telefono");
         String correo = rs.getString("correo");
-        LocalDateTime fechaRegistro = rs.getTimestamp("fecha_registro").toLocalDateTime();
+        
+        Timestamp ts = rs.getTimestamp("fecha_registro");
+        LocalDateTime fechaRegistro = ts != null ? ts.toLocalDateTime() : LocalDateTime.now();
         
         return new Propietario(id, identificacion, nombre, telefono, correo, fechaRegistro);
     }
     
     // ===== MÉTODO DE PRUEBA =====
-    /**
-     * Main para probar las operaciones del DAO
-     */
     public static void main(String[] args) {
         System.out.println("🧪 PRUEBA DE PropietarioDAO");
         System.out.println("=================================\n");
@@ -274,4 +244,58 @@ public class PropietarioDAO {
         System.out.println("=================================");
         System.out.println("🎉 Prueba completada");
     }
+    
+    
+    /**
+    * Busca un propietario por su usuario_id
+    * @param usuarioId UUID del usuario asociado
+    * @return Propietario encontrado o null
+    */
+   public Propietario buscarPorUsuarioId(UUID usuarioId) {
+       String sql = """
+           SELECT id, identificacion, nombre, telefono, correo, fecha_registro, usuario_id
+           FROM propietarios
+           WHERE usuario_id = ?
+           """;
+
+       try (Connection conn = DatabaseConnection.getConnection();
+            PreparedStatement stmt = conn.prepareStatement(sql)) {
+
+           stmt.setString(1, usuarioId.toString());
+           ResultSet rs = stmt.executeQuery();
+
+           if (rs.next()) {
+               UUID propietarioId = UUIDHelper.fromOracleRaw(rs.getString("id"));
+               String identificacion = rs.getString("identificacion");
+               String nombre = rs.getString("nombre");
+               String telefono = rs.getString("telefono");
+               String correo = rs.getString("correo");
+
+               Timestamp ts = rs.getTimestamp("fecha_registro");
+               LocalDateTime fechaRegistro = ts != null ? ts.toLocalDateTime() : LocalDateTime.now();
+
+               System.out.println("✅ Propietario encontrado: " + nombre);
+
+                Propietario propietario = new Propietario(
+                    propietarioId,
+                    identificacion,
+                    nombre,
+                    telefono,
+                    correo,
+                    fechaRegistro
+                );
+                // Si tu clase Propietario tiene setter para usuarioId, úsalo:
+                // propietario.setUsuarioId(usuarioId);
+
+                return propietario;
+
+           }
+
+       } catch (SQLException e) {
+           System.err.println("❌ Error al buscar propietario por usuarioId: " + e.getMessage());
+           e.printStackTrace();
+       }
+
+       return null;
+   }
 }

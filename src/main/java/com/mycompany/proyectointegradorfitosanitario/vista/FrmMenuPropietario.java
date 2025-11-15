@@ -6,9 +6,11 @@ package com.mycompany.proyectointegradorfitosanitario.vista;
 
 import com.mycompany.proyectointegradorfitosanitario.modelo.Usuario;
 import com.mycompany.proyectointegradorfitosanitario.vista.FrmSolicitarInspeccion;
+import com.mycompany.proyectointegradorfitosanitario.vista.FrmVerPerfilPropietario;
 import javax.swing.*;
 import java.awt.*;
 import java.awt.event.ActionEvent;
+import java.util.UUID;
 
 /**
  * Panel de Menú para Propietario
@@ -29,14 +31,18 @@ public class FrmMenuPropietario extends JFrame {
     private JButton btnVerMisInformes;
     private JButton btnCerrarSesion;
     private JButton btnCrearLugar;
+    private UUID usuarioId;  // ← Debe estar aquí
+
 
     
     private Usuario usuarioLogueado;
     
     public FrmMenuPropietario(Usuario usuario) {
         this.usuarioLogueado = usuario;
+        this.usuarioId = usuario.getId();  // ← ✅ CORRECTO: extrae el ID del usuario
         inicializarComponentes();
     }
+
     
     private void inicializarComponentes() {
         setTitle("Panel de Propietario - Sistema de Inspección Fitosanitaria");
@@ -156,8 +162,19 @@ public class FrmMenuPropietario extends JFrame {
     
     private void abrirMisDatos(ActionEvent e) {
         System.out.println("\n👤 Abriendo: Mi Perfil");
-        JOptionPane.showMessageDialog(this, "Funcionalidad: Ver y editar mi perfil", "Mi Perfil", JOptionPane.INFORMATION_MESSAGE);
+        // Verificar que usuarioId no sea null
+        if (usuarioId == null) {
+            JOptionPane.showMessageDialog(this, 
+                "❌ Error: ID de usuario no disponible", 
+                "Error", JOptionPane.ERROR_MESSAGE);
+            return;
+        }
+        
+        SwingUtilities.invokeLater(() -> {
+            new FrmVerPerfilPropietario(usuarioId).setVisible(true);
+        });
     }
+
     
     private void abrirMisPredios(ActionEvent e) {
         System.out.println("\n🏞️ Abriendo: Mis Predios");
@@ -197,8 +214,12 @@ public class FrmMenuPropietario extends JFrame {
     
     private void abrirVerInformes(ActionEvent e) {
         System.out.println("\n📄 Abriendo: Ver mis Informes");
-        JOptionPane.showMessageDialog(this, "Funcionalidad: Mis reportes de inspección", "Mis Informes", JOptionPane.INFORMATION_MESSAGE);
+        SwingUtilities.invokeLater(() -> {
+            FrmVerInformesPropietario frame = new FrmVerInformesPropietario(usuarioLogueado);
+            frame.setVisible(true);
+        });
     }
+
     
     private void cerrarSesion(ActionEvent e) {
         System.out.println("\n🚪 Cerrando sesión");

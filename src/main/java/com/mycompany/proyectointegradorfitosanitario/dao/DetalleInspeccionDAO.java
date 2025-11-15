@@ -4,12 +4,13 @@
  */
 /*
  * DAO: DetalleInspeccionDAO
- * Acceso a datos de detalles de inspecciones
+ * Adaptado para Oracle (UUID como VARCHAR2)
  */
 package com.mycompany.proyectointegradorfitosanitario.dao;
 
 import com.mycompany.proyectointegradorfitosanitario.config.DatabaseConnection;
 import com.mycompany.proyectointegradorfitosanitario.modelo.DetalleInspeccion;
+
 import java.sql.*;
 import java.util.ArrayList;
 import java.util.List;
@@ -19,60 +20,68 @@ public class DetalleInspeccionDAO {
 
     /**
      * Inserta un nuevo detalle de inspección
+     * Adaptado para Oracle (UUID en VARCHAR2)
      */
     public boolean insertar(DetalleInspeccion detalle) {
-        String sql = "INSERT INTO detalles_inspeccion " +
-                     "(id, inspeccion_id, especie_vegetal_id, plaga_codigo, total_plantas, " +
-                     "plantas_afectadas, nivel_incidencia, observaciones) " +
-                     "VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
-        
+        String sql = """
+            INSERT INTO detalles_inspeccion
+            (id, inspeccion_id, especie_vegetal_id, plaga_codigo, total_plantas,
+             plantas_afectadas, nivel_incidencia, observaciones)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+        """;
+
         try (Connection conn = DatabaseConnection.getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql)) {
-            
-            stmt.setObject(1, detalle.getId());
-            stmt.setObject(2, detalle.getInspeccionId());
+
+            // UUID como VARCHAR2
+            stmt.setString(1, detalle.getId().toString());
+            stmt.setString(2, detalle.getInspeccionId().toString());
+
             stmt.setInt(3, detalle.getEspecieVegetalId());
             stmt.setString(4, detalle.getPlagaCodigo());
             stmt.setInt(5, detalle.getTotalPlantas());
             stmt.setInt(6, detalle.getPlantasAfectadas());
             stmt.setDouble(7, detalle.getNivelIncidencia());
             stmt.setString(8, detalle.getObservaciones());
-            
-            int filasAfectadas = stmt.executeUpdate();
-            
-            if (filasAfectadas > 0) {
+
+            int filas = stmt.executeUpdate();
+
+            if (filas > 0) {
                 System.out.println("✅ Detalle de inspección guardado");
                 return true;
             }
-            
+
         } catch (SQLException e) {
             System.err.println("❌ Error al insertar detalle: " + e.getMessage());
-            e.printStackTrace();
         }
-        
+
         return false;
     }
 
     /**
-     * Lista detalles de una inspección
+     * Lista detalles de una inspección por su UUID
      */
     public List<DetalleInspeccion> listarPorInspeccion(UUID inspeccionId) {
         List<DetalleInspeccion> detalles = new ArrayList<>();
-        
-        String sql = "SELECT id, inspeccion_id, especie_vegetal_id, plaga_codigo, " +
-                     "total_plantas, plantas_afectadas, nivel_incidencia, observaciones " +
-                     "FROM detalles_inspeccion WHERE inspeccion_id = ?";
-        
+
+        String sql = """
+            SELECT id, inspeccion_id, especie_vegetal_id, plaga_codigo,
+                   total_plantas, plantas_afectadas, nivel_incidencia, observaciones
+            FROM detalles_inspeccion
+            WHERE inspeccion_id = ?
+        """;
+
         try (Connection conn = DatabaseConnection.getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql)) {
-            
-            stmt.setObject(1, inspeccionId);
-            
+
+            stmt.setString(1, inspeccionId.toString());
+
             try (ResultSet rs = stmt.executeQuery()) {
                 while (rs.next()) {
-                    DetalleInspeccion detalle = new DetalleInspeccion(
-                        (UUID) rs.getObject("id"),
-                        (UUID) rs.getObject("inspeccion_id"),
+
+                    DetalleInspeccion d = new DetalleInspeccion(
+                        UUID.fromString(rs.getString("id")),
+                        UUID.fromString(rs.getString("inspeccion_id")),
                         rs.getInt("especie_vegetal_id"),
                         rs.getString("plaga_codigo"),
                         rs.getInt("total_plantas"),
@@ -80,14 +89,15 @@ public class DetalleInspeccionDAO {
                         rs.getDouble("nivel_incidencia"),
                         rs.getString("observaciones")
                     );
-                    detalles.add(detalle);
+
+                    detalles.add(d);
                 }
             }
-            
+
         } catch (SQLException e) {
             System.err.println("❌ Error al listar detalles: " + e.getMessage());
         }
-        
+
         return detalles;
     }
 }

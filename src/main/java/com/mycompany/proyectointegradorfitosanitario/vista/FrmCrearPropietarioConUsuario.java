@@ -1,6 +1,8 @@
 /*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
+ * FrmCrearPropietarioConUsuario.java - VERSIÓN FINAL CORREGIDA
+ * Cambios: 
+ * - insertar() retorna Usuario
+ * - Manejo de errores sin SQLException específico (solo Exception)
  */
 package com.mycompany.proyectointegradorfitosanitario.vista;
 
@@ -10,12 +12,9 @@ import com.mycompany.proyectointegradorfitosanitario.modelo.Propietario;
 import com.mycompany.proyectointegradorfitosanitario.modelo.Usuario;
 import javax.swing.*;
 import java.awt.*;
+import java.time.LocalDateTime;
+import java.util.UUID;
 
-/**
- * Pantalla para Crear Propietario + Usuario (juntos)
- * @author Equipo Proyecto Integrador
- * @version 1.0
- */
 public class FrmCrearPropietarioConUsuario extends JFrame {
     
     private JPanel panelPrincipal;
@@ -50,14 +49,12 @@ public class FrmCrearPropietarioConUsuario extends JFrame {
         panelPrincipal = new JPanel(null);
         panelPrincipal.setBackground(new Color(240, 240, 240));
         
-        // ===== TÍTULO =====
         JLabel lblTitulo = new JLabel("CREAR PROPIETARIO + USUARIO");
         lblTitulo.setBounds(20, 15, 460, 30);
         lblTitulo.setFont(new Font("Arial", Font.BOLD, 16));
-        lblTitulo.setForeground(new Color(0, 128, 96)); // Verde
+        lblTitulo.setForeground(new Color(0, 128, 96));
         panelPrincipal.add(lblTitulo);
         
-        // ===== SECCIÓN 1: DATOS DEL PROPIETARIO =====
         JLabel lblSeccion1 = new JLabel("DATOS DEL PROPIETARIO:");
         lblSeccion1.setBounds(20, 50, 250, 20);
         lblSeccion1.setFont(new Font("Arial", Font.BOLD, 12));
@@ -91,7 +88,6 @@ public class FrmCrearPropietarioConUsuario extends JFrame {
         txtCorreo.setBounds(20, 260, 460, 30);
         panelPrincipal.add(txtCorreo);
         
-        // ===== SECCIÓN 2: DATOS DE USUARIO =====
         JLabel lblSeccion2 = new JLabel("CREAR USUARIO PARA LOGIN:");
         lblSeccion2.setBounds(20, 300, 250, 20);
         lblSeccion2.setFont(new Font("Arial", Font.BOLD, 12));
@@ -118,7 +114,6 @@ public class FrmCrearPropietarioConUsuario extends JFrame {
         txtConfirmar.setBounds(20, 455, 460, 30);
         panelPrincipal.add(txtConfirmar);
         
-        // ===== BOTONES =====
         btnGuardar = new JButton("💾 Guardar");
         btnGuardar.setBounds(80, 510, 150, 35);
         btnGuardar.setBackground(new Color(76, 175, 80));
@@ -141,6 +136,7 @@ public class FrmCrearPropietarioConUsuario extends JFrame {
     }
     
     private void guardarPropietarioYUsuario() {
+        // Validaciones básicas
         if (txtIdentificacion.getText().trim().isEmpty() ||
             txtNombre.getText().trim().isEmpty() ||
             txtUsername.getText().trim().isEmpty() ||
@@ -180,43 +176,41 @@ public class FrmCrearPropietarioConUsuario extends JFrame {
         }
         
         try {
-            // 1. CREAR USUARIO
+            // 1. CREAR USUARIO CON UUID GENERADO
             Usuario nuevoUsuario = new Usuario(
+                UUID.randomUUID(),
                 txtUsername.getText().trim(),
                 password,
                 "PROPIETARIO",
-                txtCorreo.getText().trim()
+                txtCorreo.getText().trim(),
+                true,
+                LocalDateTime.now()
             );
             
-            if (!usuarioDAO.insertar(nuevoUsuario)) {
+            System.out.println("📝 Usuario a insertar - ID: " + nuevoUsuario.getId());
+            
+            Usuario usuarioCreado = usuarioDAO.insertar(nuevoUsuario);
+            
+            if (usuarioCreado == null) {
                 JOptionPane.showMessageDialog(this,
                     "❌ Error al crear usuario",
                     "Error", JOptionPane.ERROR_MESSAGE);
                 return;
             }
             
-            System.out.println("✅ Usuario creado: " + txtUsername.getText());
+            System.out.println("✅ Usuario creado con ID: " + usuarioCreado.getId());
             
-            // 2. BUSCAR EL USUARIO RECIÉN CREADO
-            Usuario usuarioCreado = usuarioDAO.buscarPorUsername(txtUsername.getText().trim());
-            
-            if (usuarioCreado == null) {
-                JOptionPane.showMessageDialog(this,
-                    "❌ Error al recuperar usuario creado",
-                    "Error", JOptionPane.ERROR_MESSAGE);
-                return;
-            }
-            
-            System.out.println("✅ Usuario recuperado con ID: " + usuarioCreado.getId());
-            
-            // 3. CREAR PROPIETARIO (VINCULADO AL USUARIO)
+            // 2. CREAR PROPIETARIO (VINCULADO AL USUARIO)
             Propietario nuevoPropietario = new Propietario(
+                usuarioCreado.getId(),
                 txtIdentificacion.getText().trim(),
                 txtNombre.getText().trim(),
                 txtTelefono.getText().trim(),
-                txtCorreo.getText().trim()
+                txtCorreo.getText().trim(),
+                LocalDateTime.now()
             );
-            nuevoPropietario.setId(usuarioCreado.getId()); // ← VINCULACIÓN
+            
+            System.out.println("📝 Propietario a insertar - ID: " + nuevoPropietario.getId());
             
             if (!propietarioDAO.insertar(nuevoPropietario)) {
                 JOptionPane.showMessageDialog(this,
@@ -225,9 +219,9 @@ public class FrmCrearPropietarioConUsuario extends JFrame {
                 return;
             }
             
-            System.out.println("✅ Propietario creado y vinculado al usuario");
+            System.out.println("✅ Propietario creado correctamente");
             
-            // 4. ÉXITO
+            // 3. ÉXITO
             JOptionPane.showMessageDialog(this,
                 "✅ Propietario y Usuario creados correctamente\n\n" +
                 "Username: " + txtUsername.getText() + "\n" +
@@ -238,11 +232,45 @@ public class FrmCrearPropietarioConUsuario extends JFrame {
             this.dispose();
             
         } catch (Exception ex) {
-            System.err.println("❌ Error: " + ex.getMessage());
-            JOptionPane.showMessageDialog(this,
-                "❌ Error inesperado: " + ex.getMessage(),
-                "Error", JOptionPane.ERROR_MESSAGE);
+            // ===== MANEJO DE ERRORES CON MENSAJES AMIGABLES =====
+            String mensaje = ex.getMessage();
+            
+            if (mensaje != null && mensaje.contains("UQ_USUARIOS_EMAIL")) {
+                JOptionPane.showMessageDialog(this,
+                    "❌ Este correo electrónico ya está registrado\n\n" +
+                    "Ya existe un usuario con el email:\n" + txtCorreo.getText() + "\n\n" +
+                    "Por favor usa otro email.",
+                    "Email Duplicado", JOptionPane.ERROR_MESSAGE);
+                txtCorreo.selectAll();
+                txtCorreo.requestFocus();
+                
+            } else if (mensaje != null && mensaje.contains("UQ_USUARIOS_USERNAME")) {
+                JOptionPane.showMessageDialog(this,
+                    "❌ Este username ya está registrado\n\n" +
+                    "Por favor elige otro username.",
+                    "Username Duplicado", JOptionPane.ERROR_MESSAGE);
+                txtUsername.selectAll();
+                txtUsername.requestFocus();
+                
+            } else if (mensaje != null && mensaje.contains("UQ_PROPIETARIOS_IDENTIFICACION")) {
+                JOptionPane.showMessageDialog(this,
+                    "❌ Esta identificación ya está registrada\n\n" +
+                    "Ya existe un propietario con la identificación:\n" + 
+                    txtIdentificacion.getText() + "\n\n" +
+                    "No se pueden registrar dos propietarios con la misma identificación.",
+                    "Identificación Duplicada", JOptionPane.ERROR_MESSAGE);
+                txtIdentificacion.selectAll();
+                txtIdentificacion.requestFocus();
+                
+            } else {
+                // Error general
+                System.err.println("❌ Error: " + ex.getMessage());
+                ex.printStackTrace();
+                JOptionPane.showMessageDialog(this,
+                    "❌ Error inesperado:\n" + 
+                    (mensaje != null ? mensaje : "Error desconocido"),
+                    "Error", JOptionPane.ERROR_MESSAGE);
+            }
         }
     }
 }
-

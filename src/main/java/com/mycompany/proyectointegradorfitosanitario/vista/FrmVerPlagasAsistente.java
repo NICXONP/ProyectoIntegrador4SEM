@@ -25,7 +25,7 @@ public class FrmVerPlagasAsistente extends JFrame {
     private void inicializarComponentes() {
         setTitle("Plagas Fitosanitarias - Asistente");
         setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
-        setSize(600, 350);
+        setSize(600, 380);
         setLocationRelativeTo(null);
         
         JPanel panel = new JPanel(null);

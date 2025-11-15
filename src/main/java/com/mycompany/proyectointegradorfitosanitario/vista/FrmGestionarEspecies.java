@@ -25,7 +25,7 @@ public class FrmGestionarEspecies extends JFrame {
     private void inicializarComponentes() {
         setTitle("Gestionar Especies Vegetales");
         setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
-        setSize(700, 400);
+        setSize(700, 480);
         setLocationRelativeTo(null);
         
         JPanel panel = new JPanel(null);

@@ -2,10 +2,15 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
  * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
  */
+/*
+ * UsuarioDAO.java - VERSIÓN FINAL CORREGIDA
+ * Cambio clave: insertar() ahora devuelve el Usuario creado (con ID)
+ */
 package com.mycompany.proyectointegradorfitosanitario.dao;
 
 import com.mycompany.proyectointegradorfitosanitario.config.DatabaseConnection;
 import com.mycompany.proyectointegradorfitosanitario.modelo.Usuario;
+import com.mycompany.proyectointegradorfitosanitario.util.UUIDHelper;
 
 import java.sql.*;
 import java.time.LocalDateTime;
@@ -15,59 +20,80 @@ import java.util.UUID;
 
 /**
  * Data Access Object para la tabla usuarios
- * Implementa operaciones CRUD completas
  * @author Equipo Proyecto Integrador
- * @version 1.0
+ * @version 1.0 - Oracle
  */
 public class UsuarioDAO {
     
-    // ===== OPERACIÓN CREATE =====
-    /**
-     * Inserta un nuevo usuario en la base de datos
-     * @param usuario Objeto Usuario a insertar
-     * @return true si se insertó correctamente, false en caso contrario
-     */
-    public boolean insertar(Usuario usuario) {
+    // ===== OPERACIÓN CREATE (MEJORADA) =====
+    // Cambio: Ahora retorna Usuario en lugar de boolean
+    public Usuario insertar(Usuario usuario) {
         String sql = """
-            INSERT INTO usuarios (username, password_hash, rol, email, activo)
-            VALUES (?, ?, ?, ?, ?)
+            INSERT INTO usuarios (id, username, password_hash, rol, email, activo)
+            VALUES (?, ?, ?, ?, ?, ?)
             """;
         
         try (Connection conn = DatabaseConnection.getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql)) {
             
-            stmt.setString(1, usuario.getUsername());
-            stmt.setString(2, usuario.getPasswordHash());
-            stmt.setString(3, usuario.getRol());
-            stmt.setString(4, usuario.getEmail());
-            stmt.setBoolean(5, usuario.getActivo());
+            stmt.setString(1, usuario.getId().toString());
+            stmt.setString(2, usuario.getUsername());
+            stmt.setString(3, usuario.getPasswordHash());
+            stmt.setString(4, usuario.getRol());
+            stmt.setString(5, usuario.getEmail());
+            
+            // Convertir Boolean a NUMBER(1): true=1, false=0
+            int activoInt = usuario.getActivo() ? 1 : 0;
+            stmt.setInt(6, activoInt);
             
             int filasAfectadas = stmt.executeUpdate();
             
             if (filasAfectadas > 0) {
-                System.out.println("✅ Usuario insertado: " + usuario.getUsername());
-                return true;
+                System.out.println("✅ Usuario insertado: " + usuario.getUsername() + " (ID: " + usuario.getId() + ")");
+                // Retornar el usuario creado (ya tiene ID)
+                return usuario;
             }
             
         } catch (SQLException e) {
-            System.err.println("❌ Error al insertar usuario:");
-            System.err.println("   Username: " + usuario.getUsername());
-            System.err.println("   Mensaje: " + e.getMessage());
-            
-            if (e.getMessage().contains("duplicate key")) {
-                System.err.println("   💡 Ya existe un usuario con ese username o email");
-            }
+            System.err.println("❌ Error al insertar usuario: " + e.getMessage());
+            e.printStackTrace();
         }
         
-        return false;
+        return null;
+    }
+    
+    // ===== OPERACIÓN READ (LOGIN) =====
+    public Usuario login(String username, String password) {
+        String sql = """
+            SELECT id, username, password_hash, rol, email, activo, fecha_creacion
+            FROM usuarios
+            WHERE username = ? AND password_hash = ? AND activo = 1
+            """;
+        
+        try (Connection conn = DatabaseConnection.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
+            
+            stmt.setString(1, username);
+            stmt.setString(2, password);
+            ResultSet rs = stmt.executeQuery();
+            
+            if (rs.next()) {
+                Usuario usuario = mapearUsuario(rs);
+                System.out.println("✅ Login exitoso para: " + username);
+                return usuario;
+            } else {
+                System.err.println("⚠️  Login fallido: usuario o contraseña incorrectos");
+            }
+            
+        } catch (SQLException e) {
+            System.err.println("❌ Error en login: " + e.getMessage());
+            e.printStackTrace();
+        }
+        
+        return null;
     }
     
     // ===== OPERACIÓN READ (BUSCAR POR USERNAME) =====
-    /**
-     * Busca un usuario por su username
-     * @param username Nombre de usuario
-     * @return Usuario encontrado o null si no existe
-     */
     public Usuario buscarPorUsername(String username) {
         String sql = """
             SELECT id, username, password_hash, rol, email, activo, fecha_creacion
@@ -82,22 +108,34 @@ public class UsuarioDAO {
             ResultSet rs = stmt.executeQuery();
             
             if (rs.next()) {
-                return mapearUsuario(rs);
+                Usuario usuario = mapearUsuario(rs);
+                
+                // VALIDACIÓN: Verificar que el usuario tenga ID
+                if (usuario == null) {
+                    System.err.println("❌ Usuario es null después de mapear");
+                    return null;
+                }
+                
+                if (usuario.getId() == null) {
+                    System.err.println("❌ Usuario sin ID: " + username);
+                    return null;
+                }
+                
+                System.out.println("✅ Usuario encontrado: " + username + " (ID: " + usuario.getId() + ")");
+                return usuario;
+            } else {
+                System.out.println("⚠️  Usuario no encontrado: " + username);
             }
             
         } catch (SQLException e) {
-            System.err.println("❌ Error al buscar usuario por username: " + e.getMessage());
+            System.err.println("❌ Error al buscar usuario: " + e.getMessage());
+            e.printStackTrace();
         }
         
         return null;
     }
     
     // ===== OPERACIÓN READ (BUSCAR POR ID) =====
-    /**
-     * Busca un usuario por su ID
-     * @param id UUID del usuario
-     * @return Usuario encontrado o null si no existe
-     */
     public Usuario buscarPorId(UUID id) {
         String sql = """
             SELECT id, username, password_hash, rol, email, activo, fecha_creacion
@@ -108,7 +146,7 @@ public class UsuarioDAO {
         try (Connection conn = DatabaseConnection.getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql)) {
             
-            stmt.setObject(1, id);
+            stmt.setString(1, id.toString());
             ResultSet rs = stmt.executeQuery();
             
             if (rs.next()) {
@@ -116,53 +154,13 @@ public class UsuarioDAO {
             }
             
         } catch (SQLException e) {
-            System.err.println("❌ Error al buscar usuario por ID: " + e.getMessage());
-        }
-        
-        return null;
-    }
-    
-    // ===== OPERACIÓN LOGIN =====
-    /**
-     * Valida el login de un usuario
-     * @param username Nombre de usuario
-     * @param password Contraseña ingresada
-     * @return Usuario si las credenciales son correctas, null en caso contrario
-     */
-    public Usuario login(String username, String password) {
-        String sql = """
-            SELECT id, username, password_hash, rol, email, activo, fecha_creacion
-            FROM usuarios
-            WHERE username = ? AND password_hash = ? AND activo = true
-            """;
-        
-        try (Connection conn = DatabaseConnection.getConnection();
-             PreparedStatement stmt = conn.prepareStatement(sql)) {
-            
-            stmt.setString(1, username);
-            stmt.setString(2, password); // En producción, deberías cifrar con BCrypt
-            
-            ResultSet rs = stmt.executeQuery();
-            
-            if (rs.next()) {
-                System.out.println("✅ Login exitoso para: " + username);
-                return mapearUsuario(rs);
-            } else {
-                System.err.println("❌ Credenciales inválidas o usuario inactivo");
-            }
-            
-        } catch (SQLException e) {
-            System.err.println("❌ Error en login: " + e.getMessage());
+            System.err.println("❌ Error al buscar usuario: " + e.getMessage());
         }
         
         return null;
     }
     
     // ===== OPERACIÓN READ (LISTAR TODOS) =====
-    /**
-     * Obtiene la lista de todos los usuarios
-     * @return Lista de Usuario
-     */
     public List<Usuario> listarTodos() {
         List<Usuario> usuarios = new ArrayList<>();
         String sql = """
@@ -176,7 +174,10 @@ public class UsuarioDAO {
              ResultSet rs = stmt.executeQuery(sql)) {
             
             while (rs.next()) {
-                usuarios.add(mapearUsuario(rs));
+                Usuario usuario = mapearUsuario(rs);
+                if (usuario != null && usuario.getId() != null) {
+                    usuarios.add(usuario);
+                }
             }
             
             System.out.println("✅ Se encontraron " + usuarios.size() + " usuarios");
@@ -188,46 +189,7 @@ public class UsuarioDAO {
         return usuarios;
     }
     
-    // ===== OPERACIÓN READ (LISTAR POR ROL) =====
-    /**
-     * Obtiene la lista de usuarios filtrados por rol
-     * @param rol Rol a filtrar (ADMIN, PROPIETARIO, ASISTENTE)
-     * @return Lista de Usuario
-     */
-    public List<Usuario> listarPorRol(String rol) {
-        List<Usuario> usuarios = new ArrayList<>();
-        String sql = """
-            SELECT id, username, password_hash, rol, email, activo, fecha_creacion
-            FROM usuarios
-            WHERE rol = ?
-            ORDER BY username ASC
-            """;
-        
-        try (Connection conn = DatabaseConnection.getConnection();
-             PreparedStatement stmt = conn.prepareStatement(sql)) {
-            
-            stmt.setString(1, rol);
-            ResultSet rs = stmt.executeQuery();
-            
-            while (rs.next()) {
-                usuarios.add(mapearUsuario(rs));
-            }
-            
-            System.out.println("✅ Se encontraron " + usuarios.size() + " usuarios con rol " + rol);
-            
-        } catch (SQLException e) {
-            System.err.println("❌ Error al listar usuarios por rol: " + e.getMessage());
-        }
-        
-        return usuarios;
-    }
-    
     // ===== OPERACIÓN UPDATE =====
-    /**
-     * Actualiza los datos de un usuario existente
-     * @param usuario Objeto Usuario con datos actualizados
-     * @return true si se actualizó correctamente, false en caso contrario
-     */
     public boolean actualizar(Usuario usuario) {
         String sql = """
             UPDATE usuarios
@@ -242,111 +204,109 @@ public class UsuarioDAO {
             stmt.setString(2, usuario.getPasswordHash());
             stmt.setString(3, usuario.getRol());
             stmt.setString(4, usuario.getEmail());
-            stmt.setBoolean(5, usuario.getActivo());
-            stmt.setObject(6, usuario.getId());
+            
+            // Convertir Boolean a NUMBER(1)
+            int activoInt = usuario.getActivo() ? 1 : 0;
+            stmt.setInt(5, activoInt);
+            
+            stmt.setString(6, usuario.getId().toString());
             
             int filasAfectadas = stmt.executeUpdate();
             
             if (filasAfectadas > 0) {
                 System.out.println("✅ Usuario actualizado: " + usuario.getUsername());
                 return true;
-            } else {
-                System.err.println("⚠️  No se encontró usuario con ID: " + usuario.getId());
             }
             
         } catch (SQLException e) {
-            System.err.println("❌ Error al actualizar usuario:");
-            System.err.println("   Username: " + usuario.getUsername());
-            System.err.println("   Mensaje: " + e.getMessage());
+            System.err.println("❌ Error al actualizar usuario: " + e.getMessage());
         }
         
         return false;
     }
     
     // ===== OPERACIÓN DELETE =====
-    /**
-     * Elimina un usuario de la base de datos
-     * @param id UUID del usuario a eliminar
-     * @return true si se eliminó correctamente, false en caso contrario
-     */
     public boolean eliminar(UUID id) {
         String sql = "DELETE FROM usuarios WHERE id = ?";
         
         try (Connection conn = DatabaseConnection.getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql)) {
             
-            stmt.setObject(1, id);
+            stmt.setString(1, id.toString());
             int filasAfectadas = stmt.executeUpdate();
             
             if (filasAfectadas > 0) {
                 System.out.println("✅ Usuario eliminado correctamente");
                 return true;
-            } else {
-                System.err.println("⚠️  No se encontró usuario con ID: " + id);
             }
             
         } catch (SQLException e) {
-            System.err.println("❌ Error al eliminar usuario:");
-            System.err.println("   ID: " + id);
-            System.err.println("   Mensaje: " + e.getMessage());
+            System.err.println("❌ Error al eliminar usuario: " + e.getMessage());
         }
         
         return false;
     }
     
-    // ===== MÉTODO AUXILIAR: MAPEAR RESULTSET A OBJETO =====
-    /**
-     * Convierte un ResultSet en un objeto Usuario
-     * @param rs ResultSet con los datos
-     * @return Usuario mapeado
-     * @throws SQLException si hay error al leer el ResultSet
-     */
+    // ===== MÉTODO AUXILIAR: MAPEAR RESULTSET =====
     private Usuario mapearUsuario(ResultSet rs) throws SQLException {
-        UUID id = (UUID) rs.getObject("id");
-        String username = rs.getString("username");
-        String passwordHash = rs.getString("password_hash");
-        String rol = rs.getString("rol");
-        String email = rs.getString("email");
-        Boolean activo = rs.getBoolean("activo");
-        LocalDateTime fechaCreacion = rs.getTimestamp("fecha_creacion").toLocalDateTime();
-        
-        return new Usuario(id, username, passwordHash, rol, email, activo, fechaCreacion);
+        try {
+            String idString = rs.getString("id");
+            
+            // VALIDACIÓN: Si idString es null, retornar null
+            if (idString == null || idString.isEmpty()) {
+                System.err.println("❌ ID de usuario es null o vacío");
+                return null;
+            }
+            
+            UUID id = UUIDHelper.fromOracleRaw(idString);
+            
+            // VALIDACIÓN: Si UUID falla, retornar null
+            if (id == null) {
+                System.err.println("❌ No se pudo convertir ID a UUID: " + idString);
+                return null;
+            }
+            
+            String username = rs.getString("username");
+            String passwordHash = rs.getString("password_hash");
+            String rol = rs.getString("rol");
+            String email = rs.getString("email");
+            
+            // Convertir NUMBER(1) a Boolean: 1=true, 0=false
+            int activoInt = rs.getInt("activo");
+            Boolean activo = (activoInt == 1);
+            
+            Timestamp ts = rs.getTimestamp("fecha_creacion");
+            LocalDateTime fechaCreacion = ts != null ? ts.toLocalDateTime() : LocalDateTime.now();
+            
+            Usuario usuario = new Usuario(id, username, passwordHash, rol, email, activo, fechaCreacion);
+            
+            System.out.println("✅ Usuario mapeado correctamente: " + username + " (ID: " + id + ")");
+            return usuario;
+            
+        } catch (Exception e) {
+            System.err.println("❌ Error al mapear usuario: " + e.getMessage());
+            e.printStackTrace();
+            return null;
+        }
     }
     
     // ===== MÉTODO DE PRUEBA =====
-    /**
-     * Main para probar las operaciones del DAO
-     */
     public static void main(String[] args) {
         System.out.println("🧪 PRUEBA DE UsuarioDAO");
         System.out.println("=================================\n");
         
         UsuarioDAO dao = new UsuarioDAO();
         
-        // 1. Probar login con el usuario admin
-        System.out.println("1️⃣  PROBANDO LOGIN...");
-        Usuario usuarioLogueado = dao.login("admin", "admin123");
-        if (usuarioLogueado != null) {
-            System.out.println("   ✅ Login exitoso");
-            System.out.println("   Usuario: " + usuarioLogueado.getUsername());
-            System.out.println("   Rol: " + usuarioLogueado.getRol());
+        // Test: Buscar admin
+        System.out.println("1️⃣  BUSCANDO USUARIO ADMIN...");
+        Usuario admin = dao.buscarPorUsername("admin");
+        if (admin != null && admin.getId() != null) {
+            System.out.println("   ✅ Encontrado: " + admin.getUsername());
+            System.out.println("   ID: " + admin.getId());
+            System.out.println("   Rol: " + admin.getRol());
+            System.out.println("   Activo: " + admin.getActivo());
         } else {
-            System.out.println("   ❌ Login fallido");
-        }
-        System.out.println();
-        
-        // 2. Listar todos los usuarios
-        System.out.println("2️⃣  LISTANDO TODOS LOS USUARIOS...");
-        List<Usuario> usuarios = dao.listarTodos();
-        usuarios.forEach(u -> System.out.println("   - " + u.getUsername() + " (" + u.getRol() + ")"));
-        System.out.println();
-        
-        // 3. Buscar por username
-        System.out.println("3️⃣  BUSCANDO USUARIO POR USERNAME...");
-        Usuario encontrado = dao.buscarPorUsername("admin");
-        if (encontrado != null) {
-            System.out.println("   ✅ Encontrado: " + encontrado.getUsername());
-            System.out.println("   Email: " + encontrado.getEmail());
+            System.out.println("   ❌ Admin no encontrado o sin ID");
         }
         System.out.println();
         
@@ -354,4 +314,3 @@ public class UsuarioDAO {
         System.out.println("🎉 Prueba completada");
     }
 }
-

@@ -6,10 +6,12 @@ com\mycompany\proyectointegradorfitosanitario\vista\FrmGestionarPropietarios$1.c
 com\mycompany\proyectointegradorfitosanitario\vista\FrmCrearLugarProduccion.class
 com\mycompany\proyectointegradorfitosanitario\modelo\Predio.class
 com\mycompany\proyectointegradorfitosanitario\dao\MunicipioDAO.class
+com\mycompany\proyectointegradorfitosanitario\vista\FrmVerPerfilPropietario.class
 com\mycompany\proyectointegradorfitosanitario\vista\FrmCrearPropietarioConUsuario.class
 com\mycompany\proyectointegradorfitosanitario\config\DatabaseConnection.class
 com\mycompany\proyectointegradorfitosanitario\vista\FrmGestionarPropietarios.class
 com\mycompany\proyectointegradorfitosanitario\dao\LugarProduccionDAO.class
+com\mycompany\proyectointegradorfitosanitario\util\UUIDHelper.class
 com\mycompany\proyectointegradorfitosanitario\vista\FrmGestionarPlagas$1.class
 com\mycompany\proyectointegradorfitosanitario\modelo\Usuario$Rol.class
 com\mycompany\proyectointegradorfitosanitario\modelo\LugarProduccion.class
@@ -23,6 +25,7 @@ com\mycompany\proyectointegradorfitosanitario\dao\PlagaDAO.class
 com\mycompany\proyectointegradorfitosanitario\vista\FrmGestionarEspecies$1.class
 com\mycompany\proyectointegradorfitosanitario\vista\FrmMenuAdmin.class
 com\mycompany\proyectointegradorfitosanitario\vista\FrmVerInformesAdmin.class
+com\mycompany\proyectointegradorfitosanitario\vista\FrmVerInformesPropietario$1.class
 com\mycompany\proyectointegradorfitosanitario\dao\AsistenteTecnicoDAO.class
 com\mycompany\proyectointegradorfitosanitario\vista\FrmVerInspeccionesPendientes.class
 com\mycompany\proyectointegradorfitosanitario\dao\DetalleInspeccionDAO.class
@@ -50,6 +53,7 @@ com\mycompany\proyectointegradorfitosanitario\vista\FrmGestionarDepartamentos.cl
 com\mycompany\proyectointegradorfitosanitario\vista\FrmGestionarAsistentes.class
 com\mycompany\proyectointegradorfitosanitario\dao\EspecieDAO.class
 com\mycompany\proyectointegradorfitosanitario\modelo\Departamento.class
+com\mycompany\proyectointegradorfitosanitario\vista\FrmVerInformesPropietario.class
 com\mycompany\proyectointegradorfitosanitario\modelo\Vereda.class
 com\mycompany\proyectointegradorfitosanitario\vista\FrmVerPlagasAsistente.class
 com\mycompany\proyectointegradorfitosanitario\dao\VeredaDAO.class
